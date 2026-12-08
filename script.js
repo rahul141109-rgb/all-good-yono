@@ -426,6 +426,7 @@ const apps = [
   // Isi format mein baaki apps add honge.
 ];
 
+    
 const appList = document.getElementById("appList");
 const searchInput = document.getElementById("searchInput");
 const noResults = document.getElementById("noResults");
@@ -439,80 +440,128 @@ function makeAppSlug(app) {
     .replace(/^-+|-+$/g, "");
 }
 
-function displayApps(list) {
-  if (!appList) return;
+function createAppCard(app, isSupabase = false) {
+  const card = document.createElement("article");
+  card.className = "app-card";
 
-  appList.innerHTML = "";
+  if (isSupabase && app.id !== undefined) {
+    card.dataset.supabaseAppId = String(app.id);
+  }
 
-  if (appCount) appCount.textContent = `${list.length} APPS`;
-  if (noResults) noResults.style.display = list.length ? "none" : "block";
+  const top = document.createElement("div");
+  top.className = "app-top";
 
-  list.forEach((app) => {
-    const card = document.createElement("article");
-    card.className = "app-card";
-
-    const top = document.createElement("div");
-    top.className = "app-top";
-
+  if (app.icon) {
     const icon = document.createElement("img");
     icon.className = "app-icon";
-    icon.src = app.icon || "";
+    icon.src = app.icon;
     icon.alt = `${app.name || "App"} icon`;
     icon.loading = "lazy";
     icon.onerror = () => {
       icon.style.visibility = "hidden";
     };
+    top.appendChild(icon);
+  }
 
-    const heading = document.createElement("div");
+  const heading = document.createElement("div");
 
-    const name = document.createElement("h3");
-    name.className = "app-name";
-    name.textContent = app.name || "Android App";
+  const name = document.createElement("h3");
+  name.className = "app-name";
+  name.textContent = app.name || "Android App";
 
-    const rating = document.createElement("div");
-    rating.className = "app-rating";
-    rating.textContent = `★ ${app.rating || "4.5"}`;
+  const rating = document.createElement("div");
+  rating.className = "app-rating";
+  rating.textContent = `★ ${app.rating || "4.5"}`;
 
-    heading.append(name, rating);
-    top.append(icon, heading);
+  heading.append(name, rating);
+  top.appendChild(heading);
 
-    const description = document.createElement("p");
-    description.className = "app-description";
-    description.textContent = app.description || "Useful Android application.";
+  const description = document.createElement("p");
+  description.className = "app-description";
+  description.textContent =
+    app.description || "Useful Android application.";
 
-    const info = document.createElement("div");
-    info.className = "app-info";
+  const info = document.createElement("div");
+  info.className = "app-info";
 
-    const version = document.createElement("span");
-    version.textContent = `Version ${app.version || "1.0.0"}`;
+  const version = document.createElement("span");
+  version.textContent = `Version ${app.version || "1.0.0"}`;
 
-    const platform = document.createElement("span");
-    platform.textContent = "Android";
+  const platform = document.createElement("span");
+  platform.textContent = "Android";
 
-    info.append(version, platform);
+  info.append(version, platform);
 
-    const buttons = document.createElement("div");
-    buttons.className = "app-buttons";
+  const buttons = document.createElement("div");
+  buttons.className = "app-buttons";
 
-    if (app.link) {
-      const download = document.createElement("a");
-      download.className = "app-button download-button";
-      download.href = app.link;
-      download.target = "_blank";
-      download.rel = "noopener noreferrer";
-      download.textContent = "Download";
-      buttons.appendChild(download);
-    }
+  if (app.link) {
+    const download = document.createElement("a");
+    download.className = "app-button download-button";
+    download.href = app.link;
+    download.target = "_blank";
+    download.rel = "noopener noreferrer";
+    download.textContent = "Download";
+    buttons.appendChild(download);
+  }
 
-    const details = document.createElement("a");
-    details.className = "app-button details-button";
-    details.href = "/?app=" + encodeURIComponent(makeAppSlug(app));
-    details.textContent = "View Details";
+  const details = document.createElement("a");
+  details.className = "app-button details-button";
+  details.href = "/?app=" + encodeURIComponent(makeAppSlug(app));
+  details.textContent = "View Details";
 
-    buttons.appendChild(details);
-    card.append(top, description, info, buttons);
-    appList.appendChild(card);
+  buttons.appendChild(details);
+  card.append(top, description, info, buttons);
+
+  return card;
+}
+
+function displayApps(list) {
+  if (!appList) return;
+
+  appList.innerHTML = "";
+
+  list.forEach((app) => {
+    appList.appendChild(createAppCard(app));
   });
+
+  updateAppCount();
+}
+
+function updateAppCount() {
+  if (!appList) return;
+
+  const cards = Array.from(
+    appList.querySelectorAll(".app-card")
+  );
+
+  const visible = cards.filter(
+    (card) => card.style.display !== "none"
+  );
+
+  if (appCount) {
+    appCount.textContent = `${visible.length} APPS`;
+  }
+
+  if (noResults) {
+    noResults.style.display = visible.length ? "none" : "block";
+  }
+}
+
+function filterAllApps() {
+  if (!appList) return;
+
+  const query = (searchInput?.value || "")
+    .toLowerCase()
+    .trim();
+
+  appList.querySelectorAll(".app-card").forEach((card) => {
+    card.style.display = card.textContent
+      .toLowerCase()
+      .includes(query) ? "" : "none";
+  });
+
+  updateAppCount();
 }
 
 function showDetailsPage(app) {
@@ -530,13 +579,16 @@ function showDetailsPage(app) {
   const top = document.createElement("div");
   top.className = "details-app-top";
 
-  const icon = document.createElement("img");
-  icon.className = "details-app-icon";
-  icon.src = app.icon || "";
-  icon.alt = `${app.name || "App"} icon`;
-  icon.onerror = () => {
-    icon.style.visibility = "hidden";
-  };
+  if (app.icon) {
+    const icon = document.createElement("img");
+    icon.className = "details-app-icon";
+    icon.src = app.icon;
+    icon.alt = `${app.name || "App"} icon`;
+    icon.onerror = () => {
+      icon.style.visibility = "hidden";
+    };
+    top.appendChild(icon);
+  }
 
   const heading = document.createElement("div");
   heading.className = "details-app-heading";
@@ -549,7 +601,7 @@ function showDetailsPage(app) {
   rating.textContent = `★ ${app.rating || "4.5"}`;
 
   heading.append(title, rating);
-  top.append(icon, heading);
+  top.appendChild(heading);
 
   const description = document.createElement("p");
   description.className = "details-description";
@@ -568,7 +620,8 @@ function showDetailsPage(app) {
 
   if (app.link) {
     const download = document.createElement("a");
-    download.className = "app-button download-button details-download";
+    download.className =
+      "app-button download-button details-download";
     download.href = app.link;
     download.target = "_blank";
     download.rel = "noopener noreferrer";
@@ -580,8 +633,9 @@ function showDetailsPage(app) {
 }
 
 function openRequestedApp() {
-  const params = new URLSearchParams(window.location.search);
-  const slug = params.get("app");
+  const slug = new URLSearchParams(
+    window.location.search
+  ).get("app");
 
   if (!slug) return;
 
@@ -594,26 +648,20 @@ function openRequestedApp() {
     return;
   }
 
-  // Supabase apps are loaded separately.
-  const supabaseApps = window.ALL_GOOD_YONO_SUPABASE_APPS || [];
+  const supabaseApps =
+    window.ALL_GOOD_YONO_SUPABASE_APPS || [];
+
   const supabaseApp = supabaseApps.find(
     (item) => makeAppSlug(item) === slug.toLowerCase()
   );
 
-  if (supabaseApp) showDetailsPage(supabaseApp);
+  if (supabaseApp) {
+    showDetailsPage(supabaseApp);
+  }
 }
 
 if (searchInput) {
-  searchInput.addEventListener("input", function () {
-    const query = this.value.toLowerCase().trim();
-
-    displayApps(
-      apps.filter((app) =>
-        String(app.name || "").toLowerCase().includes(query) ||
-        String(app.description || "").toLowerCase().includes(query)
-      )
-    );
-  });
+  searchInput.addEventListener("input", filterAllApps);
 }
 
 displayApps(apps);
