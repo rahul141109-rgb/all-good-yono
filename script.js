@@ -5,7 +5,7 @@ const apps = [
   rating: "4.5",
   version: "1.0.0",
   description: "Useful Android application.",
-  link: "https://yonovipbonus.vip/?code=9U8GFRKA9JZ&t=1786181897"
+  link: "https://yonovipbonus.vip/?code=9U8GFRKA9JZ&t=1797592891"
   },
   {
     name: "Money Rummy",
