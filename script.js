@@ -1,11 +1,11 @@
 const apps = [
   {
-    name: "Boss Rummy",
-  icon: "IMG_20260830_031013_336.jpg",
+    name: "Yono Vip",
+  icon: "IMG_20260830_035054_674.jpg",
   rating: "4.5",
   version: "1.0.0",
   description: "Useful Android application.",
-  link: "https://www.bossrummyo.com/?code=LSHNAXS6YBV&t=1786125483"
+  link: "https://yonovipbonus.vip/?code=9U8GFRKA9JZ&t=1786181897"
   },
   {
     name: "Money Rummy",
@@ -368,12 +368,12 @@ const apps = [
   link: "https://www.yonouono.com/?code=PJBDYP2US1K&t=1787768186"
 },
 {
-  name: "Yono vip",
-  icon: "IMG_20260830_035054_674.jpg",
+  name: "Boss Rummy",
+  icon: "IMG_20260830_031013_336.jpg",
   rating: "4.5",
   version: "1.0.0",
   description: "Useful Android application.",
-  link: "https://yonovipbonus.vip/?code=9U8GFRKA9JZ&t=1786181897"
+  link: "https://www.bossrummyo.com/?code=LSHNAXS6YBV&t=1786125483"
 },
 {
   name: "789 Jackpot",
